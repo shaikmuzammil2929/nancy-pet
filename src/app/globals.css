@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F9F6EE;
+  --foreground: #1A2E1A;
+  --brand-green: #1E4620;
+  --brand-gold: #D4AF37;
+  --card-surface: #FFFFFF;
+  --card-border: #E8E2D2;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-serif-heading {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1.5%, -0.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-hero-bg {
+  animation: heroKenBurns 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-slow {
+  animation: subtleFloat 4s ease-in-out infinite;
+}
