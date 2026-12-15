@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -31,6 +31,7 @@ import {
 import PetImage from "@/components/PetImage";
 import WhatsAppCallButtons from "@/components/WhatsAppCallButtons";
 import RevealOnScroll from "@/components/RevealOnScroll";
+import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 
 function ServiceFooterIcon({
   type,
@@ -120,7 +121,7 @@ export default function HomePage() {
   );
   const [offerPopupOpen, setOfferPopupOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
-  const baScrollRef = useRef<HTMLDivElement | null>(null);
+  const [activeBA, setActiveBA] = useState(0);
 
   const heroSlides = [
     {
@@ -179,15 +180,7 @@ export default function HomePage() {
   const beforeAfterItems = data.gallery.filter(
     (g) => g.category === "Before & After"
   );
-
-  const scrollBeforeAfter = (dir: "left" | "right") => {
-    if (!baScrollRef.current) return;
-    const amount = baScrollRef.current.clientWidth * 0.85;
-    baScrollRef.current.scrollBy({
-      left: dir === "left" ? -amount : amount,
-      behavior: "smooth",
-    });
-  };
+  const currentBA = beforeAfterItems[activeBA] || beforeAfterItems[0];
 
   return (
     <div className="pb-6">
@@ -572,8 +565,8 @@ export default function HomePage() {
         </section>
       </RevealOnScroll>
 
-      {/* 8. HORIZONTAL SWIPEABLE BEFORE & AFTER TRANSFORMATIONS */}
-      {beforeAfterItems.length > 0 && (
+      {/* 8. INTERACTIVE BEFORE & AFTER COMPARISON SLIDER */}
+      {currentBA && (
         <RevealOnScroll variant="zoom-in" delayMs={100}>
           <section className="px-4 md:px-6 mt-6">
             <div className="rounded-3xl bg-gradient-to-r from-[#1E4620] to-[#2B5D2E] p-4 sm:p-5 md:p-6 shadow-md">
@@ -588,15 +581,23 @@ export default function HomePage() {
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
-                    onClick={() => scrollBeforeAfter("left")}
-                    aria-label="Swipe Left"
+                    onClick={() =>
+                      setActiveBA(
+                        (prev) =>
+                          (prev - 1 + beforeAfterItems.length) %
+                          beforeAfterItems.length
+                      )
+                    }
+                    aria-label="Previous Transformation"
                     className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => scrollBeforeAfter("right")}
-                    aria-label="Swipe Right"
+                    onClick={() =>
+                      setActiveBA((prev) => (prev + 1) % beforeAfterItems.length)
+                    }
+                    aria-label="Next Transformation"
                     className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -611,59 +612,48 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Horizontal Swipeable Strip */}
-              <div
-                ref={baScrollRef}
-                className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"
-              >
-                {beforeAfterItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="snap-start shrink-0 w-[88%] sm:w-[75%] md:w-[62%] bg-[#FAF5EA] rounded-2xl p-3 sm:p-4 flex flex-col gap-3"
-                  >
-                    <div className="relative grid grid-cols-2 gap-2 items-center">
-                      <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
-                        <PetImage
-                          src={item.beforeUrl || item.url}
-                          alt={`${item.title} Before`}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                          Before
-                        </span>
-                      </div>
-                      <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
-                        <PetImage
-                          src={item.afterUrl || item.url}
-                          alt={`${item.title} After`}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute bottom-1.5 left-1.5 bg-[#1E4620] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                          After
-                        </span>
-                      </div>
-                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white text-[#1E4620] shadow-md flex items-center justify-center border border-[#E5DEC9]">
-                        <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
+              <div className="bg-[#FAF5EA] rounded-2xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div className="md:col-span-7">
+                  <BeforeAfterSlider
+                    key={currentBA.id}
+                    beforeUrl={currentBA.beforeUrl || currentBA.url}
+                    afterUrl={currentBA.afterUrl || currentBA.url}
+                    title={currentBA.title}
+                  />
+                </div>
 
-                    <div className="px-1">
-                      <div className="flex items-center gap-2">
-                        <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37] shrink-0" />
-                        <h3 className="font-serif-heading text-sm sm:text-base font-extrabold text-[#163018]">
-                          {item.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-[#4A554A] mt-0.5">
-                        {item.caption}
-                      </p>
-                    </div>
+                <div className="md:col-span-5 px-1">
+                  <div className="flex items-center gap-2">
+                    <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37] shrink-0" />
+                    <h3 className="font-serif-heading text-base sm:text-xl font-extrabold text-[#163018]">
+                      {currentBA.title}
+                    </h3>
                   </div>
-                ))}
+                  <p className="text-xs sm:text-sm text-[#4A554A] mt-1.5 leading-relaxed">
+                    {currentBA.caption}
+                  </p>
+                  <p className="text-[11px] font-bold text-[#8B6914] mt-2">
+                    ← Drag or tap the &lt; &gt; arrow handle to compare Before &
+                    After
+                  </p>
+
+                  {/* Dots for switching between transformations */}
+                  <div className="flex items-center gap-1.5 mt-3">
+                    {beforeAfterItems.map((item, idx) => (
+                      <button
+                        key={item.id}
+                        onClick={() => setActiveBA(idx)}
+                        aria-label={`View ${item.title}`}
+                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                          activeBA === idx
+                            ? "w-6 bg-[#1E4620]"
+                            : "w-2 bg-[#D5CCB8]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
-              <p className="text-[10.5px] text-[#DFD8C5] text-center mt-2 md:hidden">
-                ← Swipe sideways to view more transformations →
-              </p>
             </div>
           </section>
         </RevealOnScroll>
