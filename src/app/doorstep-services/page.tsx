@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
+  Crown,
   MapPin,
+  PawPrint,
   ShieldCheck,
   Truck,
 } from "lucide-react";
@@ -29,25 +31,31 @@ export default function DoorstepServicesPage() {
 
   return (
     <div className="px-4 md:px-6 py-5 md:py-8 space-y-6">
-      {/* Hero */}
-      <div className="bg-gradient-to-r from-[#1E4620] to-[#2B5D2E] text-white rounded-2xl md:rounded-3xl p-5 md:p-9 shadow-md">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#D4AF37]">
-          <Truck className="w-4 h-4" />
-          Home Pet Spa
-        </span>
-        <h1 className="font-serif-heading text-2xl md:text-4xl font-extrabold mt-1">
-          Doorstep Pet Grooming Services
-        </h1>
-        <p className="text-xs md:text-sm text-[#E8E2D2] mt-2 max-w-2xl leading-relaxed">
-          {data.doorstep.intro}
-        </p>
+      {/* Grand Hero */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#163618] via-[#1E4620] to-[#2B5D2E] text-white rounded-2xl md:rounded-3xl p-5 sm:p-7 md:p-10 shadow-xl border-2 border-[#D4AF37]/50">
+        <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
+          <PawPrint className="w-44 h-44 text-[#D4AF37]" />
+        </div>
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-widest text-[#D4AF37] px-3 py-1 rounded-full">
+            <Crown className="w-3.5 h-3.5 fill-current" />
+            <Truck className="w-3.5 h-3.5" />
+            Royal Home Pet Spa
+          </span>
+          <h1 className="font-serif-heading text-2xl sm:text-3xl md:text-4xl font-extrabold mt-3 leading-tight">
+            Doorstep Pet Grooming Services
+          </h1>
+          <p className="text-xs sm:text-sm text-[#E8E2D2] mt-2 max-w-2xl leading-relaxed">
+            {data.doorstep.intro}
+          </p>
 
-        <WhatsAppCallButtons
-          className="mt-5"
-          whatsappMessage="Hello Nancy Pet Grooming! I would like to book Doorstep Pet Grooming at my home."
-          whatsappLabel="Enquire Doorstep on WhatsApp"
-          callLabel={`Call ${data.business.phone}`}
-        />
+          <WhatsAppCallButtons
+            className="mt-5"
+            whatsappMessage="Hello Nancy Pet Grooming! I would like to book Doorstep Pet Grooming at my home."
+            whatsappLabel="Enquire Doorstep on WhatsApp"
+            callLabel={`Call ${data.business.phone}`}
+          />
+        </div>
       </div>
 
       {/* Available Doorstep Services (Dog & Cat at Home) */}

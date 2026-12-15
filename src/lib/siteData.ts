@@ -1,8 +1,3 @@
-export const getGeneratedPetImage = (prompt: string, seed: number) =>
-  `https://image.pollinations.ai/prompt/${encodeURIComponent(
-    prompt + ", bright studio lighting, clean commercial photography, high resolution, unwatermarked"
-  )}?width=800&height=600&seed=${seed}&nologo=true`;
-
 export interface ServiceItem {
   id: string;
   title: string;
@@ -13,6 +8,8 @@ export interface ServiceItem {
   price: string;
   duration: string;
   image: string;
+  fallbackImage?: string;
+  iconType?: "bath" | "scissors" | "nail" | "teeth";
   featuredInGrid?: boolean;
   gridOrder?: number;
 }
@@ -145,7 +142,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
     phone: "9177661059",
     whatsappNumber: "919177661059",
     email: "care@nancypetgrooming.in",
-    address: "Shop 12, Green Park Avenue, Main Road, Hyderabad, Telangana 500032",
+    address:
+      "Shop 12, Green Park Avenue, Main Road, Hyderabad, Telangana 500032",
     workingHours: "Mon – Sun: 9:00 AM – 8:30 PM",
     mapEmbedUrl:
       "https://www.google.com/maps?q=Hyderabad,+Telangana&output=embed",
@@ -160,11 +158,9 @@ export const DEFAULT_SITE_DATA: SiteData = {
     heroImage: "/images/hero-bg.png",
     packageTitle: "Pet Spa &\nGrooming Packages",
     packagePrice: "₹2999",
-    packageBgImage: "/images/package-bg.png",
-    packageDogImage: getGeneratedPetImage(
-      "Cute golden retriever dog wrapped in a white spa towel with green cucumber slices on eyes smiling on soft cream background",
-      202
-    ),
+    packageBgImage: "/images/package-grand-bg.png",
+    packageDogImage:
+      "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
     doorstepTitle: "Doorstep Pet Grooming at Your Home",
     doorstepSubtitle:
       "Certified groomers come to your doorstep with sanitized equipment for stress-free dog & cat grooming.",
@@ -191,7 +187,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       label: "Bath & Spa",
       description:
         "Premium wash and conditioning with pet-safe herbal shampoo, blow dry, and relaxing massage.",
-      price: "₹999",
+      price: "₹399",
       serviceId: "spa-bath",
     },
     {
@@ -199,7 +195,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       label: "Hair Trimming",
       description:
         "Professional pet hair styling, scissor finish, face trim, and neat hygiene shaping.",
-      price: "₹799",
+      price: "₹599",
       serviceId: "haircut-styling",
     },
     {
@@ -219,13 +215,14 @@ export const DEFAULT_SITE_DATA: SiteData = {
       category: "Spa",
       description: "Premium wash and conditioning",
       fullDescription:
-        "Deep-cleansing herbal bubble bath, tearless facial wash, conditioning coat mask, fluff blow-dry, and calming spa massage.",
-      price: "₹999",
+        "Warm aromatherapy bubble bath with organic oat shampoo, gentle towel wrap, fluff blow-dry, and relaxing massage.",
+      price: "₹399",
       duration: "45 Mins",
-      image: getGeneratedPetImage(
-        "Cute golden retriever puppy covered in fluffy white bath soap bubbles smiling in a luxury pet spa",
-        101
-      ),
+      image:
+        "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=900&q=85",
+      fallbackImage:
+        "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
+      iconType: "bath",
       featuredInGrid: true,
       gridOrder: 1,
     },
@@ -236,13 +233,14 @@ export const DEFAULT_SITE_DATA: SiteData = {
       category: "Dog",
       description: "Professional pet hair styling",
       fullDescription:
-        "Show-ready breed haircut, precision scissor finish, coat detangling, and cute bow or bandana styling.",
-      price: "₹1,299",
+        "Breed-specific precision scissor trim, full coat shaping, de-matting, and adorable bow finishing.",
+      price: "₹599",
       duration: "60 Mins",
-      image: getGeneratedPetImage(
-        "Adorable fluffy apricot toy poodle dog wearing a cute pink bow after professional grooming portrait",
-        102
-      ),
+      image:
+        "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=900&q=85",
+      fallbackImage:
+        "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=85",
+      iconType: "scissors",
       featuredInGrid: true,
       gridOrder: 2,
     },
@@ -253,13 +251,14 @@ export const DEFAULT_SITE_DATA: SiteData = {
       category: "Hygiene",
       description: "Nail trimming and filing",
       fullDescription:
-        "Safe, gentle nail trimming with smooth electric or manual filing and moisturizing paw pad balm.",
+        "Safe, stress-free nail clipping with professional pet clippers, smooth filing, and soothing paw balm.",
       price: "₹399",
       duration: "20 Mins",
-      image: getGeneratedPetImage(
-        "Close up professional pet groomer gently trimming a white dog paw nails with grooming clippers",
-        103
-      ),
+      image:
+        "https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?auto=format&fit=crop&w=900&q=85",
+      fallbackImage:
+        "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=85",
+      iconType: "nail",
       featuredInGrid: true,
       gridOrder: 3,
     },
@@ -270,13 +269,14 @@ export const DEFAULT_SITE_DATA: SiteData = {
       category: "Hygiene",
       description: "Oral hygiene and mouth spray",
       fullDescription:
-        "Enzymatic pet-safe brushing, plaque reduction, fresh breath mint mouth spray, and gentle gum hygiene check.",
+        "Gentle enzymatic teeth brushing, tartar removal, fresh mint breath care, and gum wellness check.",
       price: "₹599",
       duration: "25 Mins",
-      image: getGeneratedPetImage(
-        "Happy golden retriever dog smiling widely showing clean bright white healthy teeth close up",
-        104
-      ),
+      image:
+        "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=85",
+      fallbackImage:
+        "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=85",
+      iconType: "teeth",
       featuredInGrid: true,
       gridOrder: 4,
     },
@@ -289,10 +289,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "End-to-end grooming for all dog breeds: spa bath, blow dry, brushing, haircut, nail clipping, ear & eye cleaning, and paw balm.",
       price: "₹1,499",
       duration: "90 Mins",
-      image: getGeneratedPetImage(
-        "Happy groomed Shih Tzu dog sitting on a clean grooming table with comb and bow",
-        105
-      ),
+      image:
+        "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "cat-grooming",
@@ -303,10 +301,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Low-stress feline grooming with quiet dryers, gentle mat removal, coat conditioning, nail trim, and sanitary hygiene.",
       price: "₹1,299",
       duration: "60 Mins",
-      image: getGeneratedPetImage(
-        "Fluffy Persian and Ragdoll cat being gently brushed in a calm luxury pet salon",
-        106
-      ),
+      image:
+        "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "ear-cleaning",
@@ -317,10 +313,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Soothing vet-approved ear cleanser wipe to remove wax, dirt, and odor while preventing infections.",
       price: "₹299",
       duration: "15 Mins",
-      image: getGeneratedPetImage(
-        "Gentle pet groomer cleaning a cute cocker spaniel dog ear with soft cotton pad",
-        107
-      ),
+      image:
+        "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "eye-cleaning",
@@ -331,10 +325,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Tear-stain removal and gentle eye-contour hygiene wipe using mild botanical solutions.",
       price: "₹299",
       duration: "15 Mins",
-      image: getGeneratedPetImage(
-        "Clean white Maltese puppy with bright clear eyes after gentle eye area grooming",
-        108
-      ),
+      image:
+        "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "paw-care",
@@ -345,10 +337,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Deep under-paw fur trimming, gentle pad wash, and nourishing organic shea-butter paw cream massage.",
       price: "₹349",
       duration: "20 Mins",
-      image: getGeneratedPetImage(
-        "Clean cute dog paw pads being massaged with soothing organic paw balm",
-        109
-      ),
+      image:
+        "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "brushing-combing",
@@ -359,10 +349,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Thorough de-shedding, undercoat brushing, and knot detangling to keep your pet's coat silky and mat-free.",
       price: "₹499",
       duration: "30 Mins",
-      image: getGeneratedPetImage(
-        "Fluffy Pomeranian dog being brushed with a wooden grooming slicker brush",
-        110
-      ),
+      image:
+        "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "full-body-dry",
@@ -373,10 +361,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Temperature-controlled, low-noise velocity drying and fluffing for a soft, moisture-free coat.",
       price: "₹449",
       duration: "25 Mins",
-      image: getGeneratedPetImage(
-        "Fluffy Samoyed dog enjoying warm gentle blow drying at a pet spa",
-        111
-      ),
+      image:
+        "https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "sanitary-trim",
@@ -387,10 +373,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Careful, hygienic trimming around sensitive areas, belly, and paws to keep your pet clean every day.",
       price: "₹399",
       duration: "20 Mins",
-      image: getGeneratedPetImage(
-        "Well-groomed Shih Tzu puppy looking clean and neat after hygiene trim",
-        112
-      ),
+      image:
+        "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "full-grooming",
@@ -401,10 +385,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Our signature head-to-tail grooming experience: Spa bath, conditioner, full body dry, breed haircut, nail & ear care, teeth & paw treatment, perfume & serum.",
       price: "₹1,699",
       duration: "105 Mins",
-      image: getGeneratedPetImage(
-        "Show quality groomed Golden Retriever and Poodle looking radiant in studio",
-        113
-      ),
+      image:
+        "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=900&q=85",
     },
     {
       id: "doorstep-grooming",
@@ -415,10 +397,8 @@ export const DEFAULT_SITE_DATA: SiteData = {
         "Full salon-quality grooming right inside your home. Ideal for anxious pets, puppies, senior dogs, and indoor cats.",
       price: "₹1,499",
       duration: "75 Mins",
-      image: getGeneratedPetImage(
-        "Friendly pet groomer grooming a happy dog in a bright modern living room at home",
-        114
-      ),
+      image:
+        "https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&w=900&q=85",
     },
   ],
   monthlyPackage: {
@@ -487,10 +467,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
         desc: "Instant communication, honest pricing, and ₹2,999/month complete care packages.",
       },
     ],
-    image: getGeneratedPetImage(
-      "Smiling female pet groomer in black apron gently brushing a happy golden retriever dog in a bright modern pet salon",
-      203
-    ),
+    image: "/images/hero-bg.png",
   },
   doorstep: {
     intro:
@@ -570,10 +547,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Shih Tzu Royal Trim",
       category: "Haircut & Styling",
       type: "image",
-      url: getGeneratedPetImage(
-        "Cute Shih Tzu puppy with neat teddy bear haircut and gold bow sitting on grooming table",
-        301
-      ),
+      url: "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=900&q=85",
       caption: "Teddy bear face trim & bow finish",
     },
     {
@@ -581,18 +555,11 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Golden Retriever Spa Transformation",
       category: "Before & After",
       type: "image",
-      url: getGeneratedPetImage(
-        "Fluffy clean golden retriever dog after luxury spa bath and blow dry smiling",
-        302
-      ),
-      beforeUrl: getGeneratedPetImage(
-        "Messy muddy golden retriever dog before bath outdoors",
-        3021
-      ),
-      afterUrl: getGeneratedPetImage(
-        "Fluffy clean golden retriever dog after luxury spa bath and blow dry smiling",
-        302
-      ),
+      url: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=85",
+      beforeUrl:
+        "https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=900&q=85",
+      afterUrl:
+        "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=85",
       caption: "From muddy coat to silky golden shine",
     },
     {
@@ -600,10 +567,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Ragdoll Cat Gentle Grooming",
       category: "Dogs & Cats",
       type: "image",
-      url: getGeneratedPetImage(
-        "Fluffy Ragdoll cat with bright blue eyes freshly brushed and clean",
-        303
-      ),
+      url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85",
       caption: "Stress-free feline de-shedding & bath",
     },
     {
@@ -611,10 +575,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Toy Poodle Show Styling",
       category: "Haircut & Styling",
       type: "image",
-      url: getGeneratedPetImage(
-        "Apricot toy poodle with round fluffy haircut and pink ribbon",
-        304
-      ),
+      url: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
       caption: "Precision scissor styling for Poodles",
     },
     {
@@ -622,10 +583,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Nancy Hygiene & Spa Studio",
       category: "Grooming Centre",
       type: "image",
-      url: getGeneratedPetImage(
-        "Bright clean luxury pet grooming salon interior with warm cream walls and grooming table",
-        305
-      ),
+      url: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=900&q=85",
       caption: "Our calm, sanitized grooming studio",
     },
     {
@@ -633,10 +591,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Happy Customer Pet — Bruno",
       category: "Customer Pets",
       type: "image",
-      url: getGeneratedPetImage(
-        "Happy beagle dog wearing green bandana sitting neatly after grooming",
-        306
-      ),
+      url: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=85",
       caption: "Bruno after his 2nd week Best Service session",
     },
     {
@@ -644,10 +599,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       title: "Bubble Bath & Blow Dry Reel",
       category: "Videos",
       type: "video",
-      url: getGeneratedPetImage(
-        "Cute puppy in bubble bath with warm towel pet spa video thumbnail",
-        307
-      ),
+      url: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=85",
       caption: "Watch how gentle our 1st & 3rd week Spa Bath is!",
     },
   ],
@@ -680,7 +632,10 @@ export const DEFAULT_SITE_DATA: SiteData = {
   enquiries: [],
 };
 
-export function getWhatsAppUrl(phoneWithCountryCode: string, message: string): string {
+export function getWhatsAppUrl(
+  phoneWithCountryCode: string,
+  message: string
+): string {
   const cleanNumber = phoneWithCountryCode.replace(/[^0-9]/g, "");
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }

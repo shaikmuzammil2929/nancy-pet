@@ -7,14 +7,23 @@ const FALLBACK_SVG =
 
 interface PetImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
+  fallbackSrc?: string;
   alt: string;
 }
 
-export default function PetImage({ src, alt, className, ...props }: PetImageProps) {
+export default function PetImage({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+  ...props
+}: PetImageProps) {
   const [imgSrc, setImgSrc] = useState(src);
+  const [triedFallback, setTriedFallback] = useState(false);
 
   React.useEffect(() => {
     setImgSrc(src);
+    setTriedFallback(false);
   }, [src]);
 
   return (
@@ -23,7 +32,10 @@ export default function PetImage({ src, alt, className, ...props }: PetImageProp
       alt={alt}
       className={className}
       onError={() => {
-        if (imgSrc !== FALLBACK_SVG) {
+        if (!triedFallback && fallbackSrc && imgSrc !== fallbackSrc) {
+          setTriedFallback(true);
+          setImgSrc(fallbackSrc);
+        } else if (imgSrc !== FALLBACK_SVG) {
           setImgSrc(FALLBACK_SVG);
         }
       }}

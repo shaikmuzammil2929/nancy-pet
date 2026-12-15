@@ -1,17 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Bath,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Crown,
+  Home as HomeIcon,
   MessageCircle,
   PawPrint,
   Phone,
+  Plus,
   Scissors,
-  ShieldCheck,
   Sparkles,
   Star,
   Truck,
@@ -27,6 +31,84 @@ import {
 import PetImage from "@/components/PetImage";
 import WhatsAppCallButtons from "@/components/WhatsAppCallButtons";
 
+function ServiceFooterIcon({
+  type,
+}: {
+  type?: "bath" | "scissors" | "nail" | "teeth";
+}) {
+  switch (type) {
+    case "bath":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0"
+        >
+          <path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z" />
+          <path d="M6 12V5a2 2 0 0 1 2-2h3v2.25" />
+          <circle cx="14" cy="7" r="1.5" />
+          <circle cx="17.5" cy="9" r="1" />
+          <circle cx="11.5" cy="9.5" r="1" />
+        </svg>
+      );
+    case "scissors":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0"
+        >
+          <circle cx="6" cy="6" r="3" />
+          <circle cx="6" cy="18" r="3" />
+          <line x1="20" y1="4" x2="8.12" y2="15.88" />
+          <line x1="14.47" y1="14.48" x2="20" y2="20" />
+          <line x1="8.12" y1="8.12" x2="12" y2="12" />
+        </svg>
+      );
+    case "nail":
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0"
+        >
+          <path d="M14.5 3.5a2.5 2.5 0 0 1 3.5 3.5L8.5 16.5a2.5 2.5 0 0 1-3.5-3.5L14.5 3.5Z" />
+          <path d="M12 6l6 6" />
+          <path d="M15 14l4 4" />
+          <circle cx="6.5" cy="17.5" r="1.5" />
+        </svg>
+      );
+    case "teeth":
+    default:
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0"
+        >
+          <path d="M7 4c-2.2 0-4 1.8-4 4.2 0 2.5 1.1 4.8 1.8 7.5.5 2 1.2 4.3 2.5 4.3 1.2 0 1.6-1.9 2.2-3.6.4-1.2 1.1-1.9 2.5-1.9s2.1.7 2.5 1.9c.6 1.7 1 3.6 2.2 3.6 1.3 0 2-2.3 2.5-4.3.7-2.7 1.8-5 1.8-7.5C21 5.8 19.2 4 17 4c-1.8 0-3.2 1-5 1s-3.2-1-5-1Z" />
+          <path d="M18 2v3M16.5 3.5h3" />
+        </svg>
+      );
+  }
+}
+
 export default function HomePage() {
   const { data } = useSiteData();
   const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
@@ -36,6 +118,46 @@ export default function HomePage() {
     null
   );
   const [activeSlide, setActiveSlide] = useState(0);
+
+  const heroSlides = [
+    {
+      eyebrow: data.banners.heroEyebrow,
+      title: data.banners.heroTitle,
+      subtitle: data.banners.heroSubtitle,
+      image: data.banners.heroImage,
+      ctaText: "Enquire on WhatsApp",
+      waMsg:
+        "Hello Nancy Pet Grooming! I would like to enquire about pet grooming services.",
+    },
+    {
+      eyebrow: "Home Convenience",
+      title: "Doorstep Pet\nGrooming",
+      subtitle: "Sanitized Tools • Calm & Stress-Free Home Spa",
+      image:
+        "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1200&q=85",
+      ctaText: "Book Doorstep",
+      waMsg:
+        "Hello Nancy Pet Grooming! I want to enquire about Doorstep Pet Grooming at my home.",
+    },
+    {
+      eyebrow: "Complete Monthly Care",
+      title: "Monthly Spa\n₹2,999 / Month",
+      subtitle: "4 Weekly Sessions • Spa Bath & Best Service",
+      image: "/images/package-grand-bg.png",
+      ctaText: "Get Monthly Plan",
+      waMsg:
+        "Hello Nancy Pet Grooming! I want to enquire about the ₹2,999/Month Complete Care Package.",
+    },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  const currentSlide = heroSlides[activeSlide];
 
   // Strict 1-2 / 3-4 order for the 2x2 grid
   const gridServices = data.services
@@ -49,66 +171,89 @@ export default function HomePage() {
 
   return (
     <div className="pb-6">
-      {/* 1. HERO BANNER (image copy 2.png as animated background) */}
+      {/* 1. DYNAMIC HERO SLIDER (Bright on Mobile + Animated BG) */}
       <section className="px-4 md:px-6 pt-3 md:pt-5">
-        <div className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#F5EFE0] border border-[#E5DCC7] shadow-sm min-h-[205px] md:min-h-[320px] flex items-center">
-          {/* Animated Hero Background Image (image copy 2.png) */}
+        <div className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#F5EFE0] border border-[#E5DCC7] shadow-sm min-h-[215px] sm:min-h-[250px] md:min-h-[340px] flex items-center">
+          {/* Animated Hero Background Image - Bright & Vivid on Mobile */}
           <img
-            src={data.banners.heroImage}
-            alt="Nancy Pet Grooming Puppy and Ragdoll Cat"
-            className="absolute inset-0 w-full h-full object-cover object-right md:object-center animate-hero-bg"
+            key={currentSlide.image}
+            src={currentSlide.image}
+            alt={currentSlide.title}
+            className="absolute inset-0 w-full h-full object-cover object-right md:object-center brightness-105 contrast-[1.03] animate-hero-bg transition-opacity duration-500"
           />
-          {/* Smooth Cream Gradient Overlay for Crisp Readability on Left */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F6F0E2] via-[#F6F0E2]/85 md:via-[#F6F0E2]/70 to-transparent" />
+          {/* Lighter Cream Gradient on Mobile so BG stays bright while text remains crisp */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F9F6EE]/88 via-[#F9F6EE]/45 md:via-[#F9F6EE]/65 to-transparent" />
 
           {/* Left Content */}
-          <div className="relative z-10 p-4 sm:p-6 md:p-10 max-w-[68%] md:max-w-[52%]">
-            <p className="text-xs md:text-sm font-semibold text-[#2E4A2E] mb-0.5">
-              {data.banners.heroEyebrow}
+          <div className="relative z-10 p-4 sm:p-6 md:p-10 max-w-[70%] md:max-w-[54%]">
+            <p className="text-[11px] sm:text-xs md:text-sm font-bold text-[#1E4620] mb-0.5 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+              {currentSlide.eyebrow}
             </p>
-            <h1 className="font-serif-heading text-[21px] sm:text-[26px] md:text-[38px] leading-[1.15] font-extrabold text-[#163018] whitespace-pre-line">
-              {data.banners.heroTitle}
+            <h1 className="font-serif-heading text-[22px] sm:text-[28px] md:text-[40px] leading-[1.12] font-extrabold text-[#163018] whitespace-pre-line drop-shadow-[0_1px_3px_rgba(255,255,255,0.95)]">
+              {currentSlide.title}
             </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm font-medium text-[#4A554A] mt-2">
-              {data.banners.heroSubtitle}
+            <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-[#2E3D2E] mt-2 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+              {currentSlide.subtitle}
             </p>
 
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <a
                 href={getWhatsAppUrl(
                   data.business.whatsappNumber,
-                  "Hello Nancy Pet Grooming! I would like to enquire about pet grooming services."
+                  currentSlide.waMsg
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-[#1E4620] hover:bg-[#163618] text-white text-xs md:text-sm font-semibold px-3.5 md:px-5 py-2 md:py-2.5 rounded-full shadow-md active:scale-95 transition"
               >
                 <MessageCircle className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                <span>Enquire on WhatsApp</span>
+                <span>{currentSlide.ctaText}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
 
               <a
                 href={getCallUrl(data.business.phone)}
-                className="hidden sm:inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-[#1E4620] border border-[#1E4620]/30 text-xs md:text-sm font-bold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full shadow-xs transition"
+                className="hidden sm:inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#1E4620] border border-[#1E4620]/30 text-xs md:text-sm font-bold px-3.5 md:px-4 py-2 md:py-2.5 rounded-full shadow-xs transition"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call {data.business.phone}</span>
               </a>
             </div>
           </div>
+
+          {/* Left/Right Slider Controls */}
+          <button
+            onClick={() =>
+              setActiveSlide(
+                (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
+              )
+            }
+            aria-label="Previous Slide"
+            className="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#1E4620] items-center justify-center shadow-sm cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() =>
+              setActiveSlide((prev) => (prev + 1) % heroSlides.length)
+            }
+            aria-label="Next Slide"
+            className="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#1E4620] items-center justify-center shadow-sm cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Slider Pagination Dots */}
         <div className="flex justify-center items-center gap-1.5 mt-2.5">
-          {[0, 1, 2].map((idx) => (
+          {heroSlides.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setActiveSlide(idx)}
               aria-label={`Hero slide ${idx + 1}`}
               className={`h-2.5 rounded-full transition-all cursor-pointer ${
                 activeSlide === idx
-                  ? "w-5 bg-[#1E4620]"
+                  ? "w-6 bg-[#1E4620]"
                   : "w-2.5 bg-[#D5CCB8] hover:bg-[#B8AF9B]"
               }`}
             />
@@ -154,81 +299,81 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. PET SPA & GROOMING PACKAGES BANNER (image copy 4.png as BG) */}
+      {/* 3. GRAND PET SPA & GROOMING PACKAGES BANNER (image copy 7.png as BG) */}
       <section className="px-4 md:px-6 mt-4 md:mt-6">
         <div
-          className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-[#E5DCC7] shadow-sm flex items-center min-h-[132px] md:min-h-[180px]"
+          className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-[#E5DCC7] shadow-md flex items-center min-h-[150px] sm:min-h-[180px] md:min-h-[220px]"
           style={{
             backgroundImage: `url('${data.banners.packageBgImage}')`,
             backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundPosition: "left center",
           }}
         >
-          <div className="relative z-10 flex items-center w-full">
-            <div className="w-[38%] sm:w-[34%] md:w-[28%] h-[132px] md:h-[180px] shrink-0 overflow-hidden">
-              <PetImage
-                src={data.banners.packageDogImage}
-                alt="Pet Spa & Grooming Packages"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-            <div className="p-3.5 sm:p-5 md:p-7 flex-1">
-              <h2 className="font-serif-heading text-[16px] sm:text-xl md:text-2xl font-extrabold text-[#163018] leading-snug whitespace-pre-line">
-                {data.banners.packageTitle}
-              </h2>
-              <p className="text-xs sm:text-sm md:text-base font-semibold text-[#2E3D2E] mt-1">
-                Starting from{" "}
-                <span className="text-base sm:text-xl md:text-2xl font-extrabold text-[#8B6914]">
-                  {data.banners.packagePrice}
-                </span>{" "}
-                <span className="text-[11px] sm:text-xs font-medium">/Month</span>
-              </p>
-              <Link
-                href="/packages"
-                className="mt-2.5 inline-flex items-center gap-1.5 bg-[#B88B28] hover:bg-[#9E751E] text-white text-[11px] sm:text-xs font-bold px-3.5 py-1.5 md:px-4 md:py-2 rounded-full shadow-xs active:scale-95 transition"
-              >
-                <span>View Packages</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+          {/* Subtle readability overlay only on right half on mobile */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFF4DA]/35 to-[#FFF4DA]/85 sm:via-transparent sm:to-transparent" />
+
+          <div className="relative z-10 ml-auto w-[57%] sm:w-[54%] md:w-[52%] p-3.5 sm:p-6 md:p-8">
+            <h2 className="font-serif-heading text-[16px] sm:text-2xl md:text-3xl font-extrabold text-[#163018] leading-snug whitespace-pre-line">
+              {data.banners.packageTitle}
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base font-semibold text-[#2E3D2E] mt-1">
+              Starting from{" "}
+              <span className="text-base sm:text-xl md:text-2xl font-extrabold text-[#8B6914]">
+                {data.banners.packagePrice}
+              </span>{" "}
+              <span className="text-[11px] sm:text-xs font-medium">/Month</span>
+            </p>
+            <Link
+              href="/packages"
+              className="mt-2.5 inline-flex items-center gap-1.5 bg-[#B88B28] hover:bg-[#9E751E] text-white text-[11px] sm:text-xs font-bold px-3.5 py-2 md:px-5 md:py-2.5 rounded-full shadow-sm active:scale-95 transition"
+            >
+              <span>View Packages</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 4. OUR SERVICES — STRICT 2x2 GRID (1-2 on top, 3-4 below) */}
+      {/* 4. OUR SERVICES — EXACT 2x2 BENTO GRID (image copy 9.png) */}
       <section className="px-4 md:px-6 mt-5 md:mt-7">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-3.5">
           <h2 className="font-serif-heading text-[20px] md:text-2xl font-extrabold text-[#163018]">
             Our Services
           </h2>
           <Link
             href="/services"
-            className="inline-flex items-center gap-1 text-xs md:text-sm font-bold text-[#1E4620] hover:underline"
+            className="inline-flex items-center gap-1 text-xs md:text-sm font-bold text-[#1A431C] hover:underline"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5 md:gap-5">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
           {gridServices.map((service) => (
             <button
               key={service.id}
               onClick={() => setSelectedService(service)}
-              className="group rounded-2xl overflow-hidden bg-white border border-[#E5DEC9] shadow-sm hover:shadow-md active:scale-[0.98] transition flex flex-col text-left cursor-pointer"
+              className="group w-full flex flex-col rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md border border-[#E5DEC9] active:scale-[0.98] transition-all duration-200 text-left cursor-pointer"
             >
-              <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#EFE8D8]">
+              <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#EFE8D8]">
                 <PetImage
                   src={service.image}
+                  fallbackSrc={service.fallbackImage}
                   alt={service.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
-                <span className="absolute top-2 right-2 bg-white/95 backdrop-blur-xs text-[#1E4620] text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-2xs">
+                <span className="absolute top-2.5 right-2.5 bg-white text-[#1A431C] text-[11px] sm:text-[12px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
                   {service.price}
                 </span>
               </div>
-              <div className="w-full bg-[#1E4620] group-hover:bg-[#163618] py-2.5 md:py-3 px-2 text-center transition">
-                <span className="text-[13px] md:text-sm font-bold text-white tracking-wide">
+
+              {/* Exact Deep Forest Green Bottom Bar: [Icon] | [Title] */}
+              <div className="w-full h-11 sm:h-12 bg-[#1A431C] group-hover:bg-[#143516] px-2.5 sm:px-3.5 flex items-center transition-colors">
+                <ServiceFooterIcon type={service.iconType} />
+                <span className="w-[1px] h-5 bg-white/35 mx-2 sm:mx-2.5 shrink-0" />
+                <span className="text-[12px] sm:text-[14px] font-bold text-white tracking-wide truncate">
                   {service.shortTitle || service.title}
                 </span>
               </div>
@@ -237,157 +382,230 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. DOORSTEP GROOMING BANNER */}
+      {/* 5. GRAND DOORSTEP GROOMING BANNER */}
       <section className="px-4 md:px-6 mt-5 md:mt-7">
-        <div className="rounded-2xl md:rounded-3xl bg-gradient-to-r from-[#1E4620] to-[#2B5D2E] text-white p-4 sm:p-6 md:p-7 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 flex items-center justify-center shrink-0">
-              <Truck className="w-6 h-6 text-[#D4AF37]" />
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-widest font-bold text-[#D4AF37]">
-                Home Convenience
-              </span>
-              <h2 className="font-serif-heading text-lg md:text-2xl font-bold leading-snug">
-                {data.banners.doorstepTitle}
-              </h2>
-              <p className="text-xs md:text-sm text-[#E8E2D2] mt-1 max-w-xl">
-                {data.banners.doorstepSubtitle}
-              </p>
-            </div>
+        <div className="relative rounded-2xl md:rounded-3xl bg-gradient-to-br from-[#163618] via-[#1E4620] to-[#2B5D2E] text-white p-5 sm:p-6 md:p-8 shadow-lg border border-[#D4AF37]/40 overflow-hidden">
+          <div className="absolute -right-6 -top-6 opacity-10 pointer-events-none">
+            <PawPrint className="w-36 h-36 text-[#D4AF37]" />
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href={getWhatsAppUrl(
-                data.business.whatsappNumber,
-                "Hello Nancy Pet Grooming! I want to enquire about Doorstep Pet Grooming at my home."
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-[#25D366] text-[#0E2411] text-xs font-extrabold px-4 py-2.5 rounded-full shadow-sm"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Book Doorstep</span>
-            </a>
-            <Link
-              href="/doorstep-services"
-              className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-full transition"
-            >
-              <span>Details</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#D4AF37]/20 border border-[#D4AF37]/60 flex items-center justify-center shrink-0">
+                <Truck className="w-6 h-6 text-[#D4AF37]" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest font-bold text-[#D4AF37]">
+                  <Crown className="w-3 h-3 fill-current" />
+                  Home Pet Spa
+                </span>
+                <h2 className="font-serif-heading text-xl md:text-2xl font-extrabold leading-snug mt-0.5">
+                  {data.banners.doorstepTitle}
+                </h2>
+                <p className="text-xs md:text-sm text-[#E8E2D2] mt-1 max-w-xl leading-relaxed">
+                  {data.banners.doorstepSubtitle}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={getWhatsAppUrl(
+                  data.business.whatsappNumber,
+                  "Hello Nancy Pet Grooming! I want to enquire about Doorstep Pet Grooming at my home."
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1FB857] text-[#0E2411] text-xs font-extrabold px-4 py-2.5 rounded-full shadow-sm transition"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Book Doorstep</span>
+              </a>
+              <Link
+                href="/doorstep-services"
+                className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-full transition"
+              >
+                <span>Explore Doorstep</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 6. ABOUT US SECTION */}
+      {/* 6. EXACT ABOUT US SECTION (image copy 10.png) */}
       <section className="px-4 md:px-6 mt-5 md:mt-7">
-        <div className="bg-[#FFFDF8] border border-[#E5DEC9] rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-xs flex flex-col sm:flex-row gap-4 md:gap-6 items-center relative">
-          <PetImage
-            src={data.about.image}
-            alt="Nancy Pet Grooming Specialist"
-            className="w-full sm:w-[38%] md:w-[32%] h-[160px] md:h-[200px] rounded-xl object-cover shrink-0"
-          />
-          <div className="flex-1">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif-heading text-[18px] md:text-2xl font-extrabold text-[#163018]">
+        <div className="relative bg-gradient-to-br from-[#FFFDF8] via-[#FAF3E3] to-[#F3E7CC] border border-[#E2D4B5] rounded-2xl md:rounded-3xl overflow-hidden shadow-md">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+            {/* Left Studio Pets Photo */}
+            <div className="md:col-span-5 relative min-h-[190px] md:min-h-[260px] overflow-hidden border-b-2 md:border-b-0 md:border-r-2 border-[#D4AF37]/50">
+              <PetImage
+                src="/images/hero-bg.png"
+                alt="Nancy Pet Grooming Puppy and Cat"
+                className="w-full h-full object-cover object-right md:object-center"
+              />
+            </div>
+
+            {/* Right About Content */}
+            <div className="md:col-span-7 p-5 md:p-7 flex flex-col justify-center relative">
+              <PawPrint className="w-7 h-7 text-[#D4AF37]/70 fill-[#D4AF37]/60 absolute top-4 right-4" />
+
+              <div className="flex justify-center md:justify-start mb-1">
+                <img
+                  src="/images/logo.png"
+                  alt="Nancy Pet Grooming"
+                  className="h-12 w-auto object-contain mix-blend-multiply"
+                />
+              </div>
+
+              <h2 className="font-serif-heading text-2xl md:text-3xl font-extrabold text-[#163018] text-center md:text-left">
                 About Us
               </h2>
-              <PawPrint className="w-4 h-4 md:w-5 md:h-5 text-[#D4AF37] fill-[#D4AF37]" />
-            </div>
-            <p className="text-xs md:text-sm text-[#3E4C3E] leading-relaxed mt-1.5">
-              {data.about.intro}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1 border border-[#1E4620] text-[#1E4620] hover:bg-[#1E4620] hover:text-white text-[11px] md:text-xs font-bold px-3.5 py-1.5 rounded-full transition"
-              >
-                <span>Learn More</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-              <a
-                href={getCallUrl(data.business.phone)}
-                className="inline-flex items-center gap-1 text-[11px] md:text-xs font-bold text-[#8B6914] hover:underline"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call {data.business.phone}</span>
-              </a>
+
+              <div className="flex items-center justify-center md:justify-start gap-2 my-2">
+                <span className="h-[1px] w-14 bg-[#D4AF37]" />
+                <Crown className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+                <span className="h-[1px] w-14 bg-[#D4AF37]" />
+              </div>
+
+              <p className="text-xs md:text-sm text-[#2E3D2E] leading-relaxed text-center md:text-left">
+                {data.about.intro}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 border border-[#1E4620] text-[#1E4620] hover:bg-[#1E4620] hover:text-white text-xs font-bold px-4 py-2 rounded-full transition"
+                >
+                  <span>Learn More</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <span className="h-5 w-[1px] bg-[#D4AF37]/60 hidden sm:inline-block" />
+                <a
+                  href={getCallUrl(data.business.phone)}
+                  className="inline-flex items-center gap-1.5 text-xs md:text-sm font-extrabold text-[#8B6914] hover:underline"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Call {data.business.phone}</span>
+                </a>
+              </div>
             </div>
           </div>
+          {/* Bottom Gold & Green Accent Bar */}
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#D4AF37] via-[#1E4620] to-[#D4AF37]" />
         </div>
       </section>
 
-      {/* 7. WHY CHOOSE US */}
-      <section className="px-4 md:px-6 mt-6">
-        <h2 className="font-serif-heading text-[19px] md:text-2xl font-extrabold text-[#163018] mb-3">
-          Why Choose Nancy Pet Grooming?
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+      {/* 7. WHY CHOOSE NANCY PET GROOMING? (image copy 11.png) */}
+      <section className="px-4 md:px-6 mt-7">
+        <div className="flex items-center justify-center gap-2.5 mb-4">
+          <span className="hidden sm:block h-[1px] w-12 bg-[#D4AF37]" />
+          <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+          <h2 className="font-serif-heading text-[18px] sm:text-xl md:text-2xl font-extrabold text-[#163018] text-center">
+            Why Choose{" "}
+            <span className="text-[#B88B28]">Nancy Pet Grooming?</span>
+          </h2>
+          <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+          <span className="hidden sm:block h-[1px] w-12 bg-[#D4AF37]" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {data.about.whyChooseUs.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white border border-[#E8E2D2] rounded-2xl p-4 shadow-2xs"
+              className="bg-white border border-[#E5DEC9] rounded-2xl p-4 shadow-xs flex items-start gap-3"
             >
-              <ShieldCheck className="w-5 h-5 text-[#1E4620] mb-2" />
-              <h3 className="text-sm font-bold text-[#163018]">{item.title}</h3>
-              <p className="text-xs text-[#4A554A] mt-1 leading-relaxed">
-                {item.desc}
-              </p>
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  idx % 2 === 0
+                    ? "bg-[#E9F3E6] text-[#1E4620]"
+                    : "bg-[#F9F0D8] text-[#B88B28]"
+                }`}
+              >
+                {idx === 0 && <Scissors className="w-5 h-5" />}
+                {idx === 1 && <Plus className="w-5 h-5" />}
+                {idx === 2 && <HomeIcon className="w-5 h-5" />}
+                {idx === 3 && <MessageCircle className="w-5 h-5" />}
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-[#163018] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-[#4A554A] mt-1 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 8. BEFORE & AFTER GROOMING SHOWCASE */}
+      {/* 8. BEFORE & AFTER TRANSFORMATIONS BANNER (image copy 11.png) */}
       {beforeAfterItems.length > 0 && (
         <section className="px-4 md:px-6 mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-serif-heading text-[19px] md:text-2xl font-extrabold text-[#163018]">
-              Before & After Transformations
-            </h2>
-            <Link
-              href="/gallery"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#1E4620] hover:underline"
-            >
-              <span>Gallery</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {beforeAfterItems.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white border border-[#E8E2D2] rounded-2xl p-3 shadow-2xs"
+          <div className="rounded-3xl bg-gradient-to-r from-[#1E4620] to-[#2B5D2E] p-4 sm:p-5 md:p-6 shadow-md">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
+              <div className="flex items-center gap-2 mx-auto md:mx-0">
+                <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+                <h2 className="font-serif-heading text-base sm:text-xl md:text-2xl font-extrabold text-white">
+                  Before & After{" "}
+                  <span className="text-[#D4AF37]">Transformations</span>
+                </h2>
+                <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+              </div>
+              <Link
+                href="/gallery"
+                className="inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/30 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 transition"
               >
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
-                    <PetImage
-                      src={item.beforeUrl || item.url}
-                      alt={`${item.title} Before`}
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      Before
-                    </span>
+                <span>Gallery</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="space-y-3">
+              {beforeAfterItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-[#FAF5EA] rounded-2xl p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
+                >
+                  <div className="md:col-span-6 relative grid grid-cols-2 gap-2 items-center">
+                    <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
+                      <PetImage
+                        src={item.beforeUrl || item.url}
+                        alt={`${item.title} Before`}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 bg-black/75 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        Before
+                      </span>
+                    </div>
+                    <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
+                      <PetImage
+                        src={item.afterUrl || item.url}
+                        alt={`${item.title} After`}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 bg-[#1E4620] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        After
+                      </span>
+                    </div>
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white text-[#1E4620] shadow-md flex items-center justify-center border border-[#E5DEC9]">
+                      <ChevronRight className="w-4 h-4" />
+                    </div>
                   </div>
-                  <div className="relative rounded-xl overflow-hidden aspect-[4/3]">
-                    <PetImage
-                      src={item.afterUrl || item.url}
-                      alt={`${item.title} After`}
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute bottom-1.5 left-1.5 bg-[#1E4620] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      After
-                    </span>
+
+                  <div className="md:col-span-6 px-1">
+                    <div className="flex items-center gap-2">
+                      <PawPrint className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37] shrink-0" />
+                      <h3 className="font-serif-heading text-base sm:text-lg font-extrabold text-[#163018]">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#4A554A] mt-1">
+                      {item.caption}
+                    </p>
                   </div>
                 </div>
-                <p className="text-xs font-bold text-[#163018] mt-2">
-                  {item.title}
-                </p>
-                <p className="text-[11px] text-[#4A554A]">{item.caption}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -470,9 +688,10 @@ export default function HomePage() {
       {selectedService && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
           <div className="bg-[#F9F6EE] w-full max-w-[400px] rounded-3xl overflow-hidden border border-[#E5DEC9] shadow-2xl">
-            <div className="relative h-48">
+            <div className="relative aspect-[16/10]">
               <PetImage
                 src={selectedService.image}
+                fallbackSrc={selectedService.fallbackImage}
                 alt={selectedService.title}
                 className="w-full h-full object-cover"
               />
@@ -486,19 +705,23 @@ export default function HomePage() {
             <div className="p-5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif-heading text-2xl font-extrabold text-[#163018]">
-                  {selectedService.title}
+                  {selectedService.shortTitle || selectedService.title}
                 </h3>
                 <span className="text-lg font-extrabold text-[#1E4620]">
                   {selectedService.price}
                 </span>
               </div>
               <p className="text-xs font-semibold text-[#8B6914] mt-0.5 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5" />
                 Duration: {selectedService.duration} • Certified Pet Stylists
               </p>
               <p className="text-sm text-[#3E4C3E] mt-2.5 leading-relaxed">
                 {selectedService.fullDescription}
               </p>
+              <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#1E4620]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Available at Studio & Doorstep</span>
+              </div>
               <WhatsAppCallButtons
                 className="mt-4"
                 whatsappMessage={`Hello Nancy Pet Grooming! I want to enquire about ${selectedService.title} (${selectedService.price}).`}

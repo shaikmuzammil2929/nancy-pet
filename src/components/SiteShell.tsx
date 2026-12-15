@@ -57,9 +57,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F2EDE2] flex justify-center text-[#1A2E1A]">
-      <div className="w-full max-w-[440px] md:max-w-5xl lg:max-w-6xl bg-[#F9F6EE] min-h-screen shadow-2xl relative flex flex-col pb-20 md:pb-0 overflow-x-hidden">
+      <div className="w-full max-w-[460px] md:max-w-5xl lg:max-w-6xl bg-[#F9F6EE] min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
         {/* TOP HEADER */}
-        <header className="sticky top-0 z-30 bg-[#F9F6EE]/95 backdrop-blur-md px-4 md:px-6 pt-2.5 pb-2.5 flex items-center justify-between border-b border-[#EAE3D2]">
+        <header className="sticky top-0 z-30 bg-[#F9F6EE]/95 backdrop-blur-md px-4 md:px-6 py-2 flex items-center justify-between border-b border-[#EAE3D2]">
           {/* Left: Hamburger */}
           <div className="flex items-center gap-3">
             <button
@@ -71,7 +71,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          {/* Center / Brand Logo Section (image.png) */}
+          {/* Center / Brand Logo Section (no white patch, larger size) */}
           <Link
             href="/"
             className="flex items-center justify-center shrink-0"
@@ -80,7 +80,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             <img
               src="/images/logo.png"
               alt="Nancy Pet Grooming Logo"
-              className="h-11 sm:h-12 md:h-14 w-auto object-contain"
+              className="h-14 sm:h-16 md:h-16 w-auto object-contain mix-blend-multiply"
             />
           </Link>
 
@@ -178,7 +178,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 <img
                   src="/images/logo.png"
                   alt="Nancy Pet Grooming"
-                  className="h-10 w-auto object-contain"
+                  className="h-12 w-auto object-contain mix-blend-multiply"
                 />
                 <button
                   onClick={() => setDrawerOpen(false)}
@@ -265,14 +265,14 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1">{children}</main>
 
         {/* FOOTER */}
-        <footer className="bg-[#163018] text-[#F9F6EE] px-5 py-8 mt-10">
+        <footer className="bg-[#163018] text-[#F9F6EE] px-5 pt-8 pb-24 md:pb-8 mt-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <div className="bg-white/95 inline-block px-3 py-1.5 rounded-xl mb-3">
+              <div className="inline-block mb-3 rounded-2xl bg-[#F9F6EE]/95 px-3 py-1.5 shadow-sm">
                 <img
                   src="/images/logo.png"
                   alt="Nancy Pet Grooming"
-                  className="h-10 w-auto object-contain"
+                  className="h-14 w-auto object-contain mix-blend-multiply"
                 />
               </div>
               <p className="text-xs text-[#DFD8C5] leading-relaxed">
@@ -376,7 +376,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="border-t border-white/15 mt-6 pt-4 text-center text-[11px] text-[#C8C0AE]">
+          <div className="border-t border-white/15 mt-6 pt-4 pb-2 text-center text-[11px] text-[#C8C0AE]">
             © {new Date().getFullYear()} {data.business.name}. All rights reserved.
           </div>
         </footer>
@@ -387,14 +387,14 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex items-center gap-2 bg-[#25D366] hover:bg-[#1FB857] text-[#0B2210] font-extrabold text-xs px-4 py-3 rounded-full shadow-xl border-2 border-white active:scale-95 transition"
+          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex items-center gap-2 bg-[#25D366] hover:bg-[#1FB857] text-[#0B2210] font-extrabold text-xs px-3.5 py-2.5 md:px-4 md:py-3 rounded-full shadow-xl border-2 border-white active:scale-95 transition"
         >
           <MessageCircle className="w-5 h-5 fill-current" />
           <span className="hidden sm:inline">WhatsApp Us</span>
         </a>
 
         {/* FIXED BOTTOM NAVIGATION BAR (Mobile) */}
-        <nav className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-[#E5DEC9] px-2 py-2 flex items-center justify-between z-40">
+        <nav className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-white/95 backdrop-blur-md border-t border-[#E5DEC9] px-2 py-2 flex items-center justify-between z-40">
           {MOBILE_BOTTOM_TABS.map((tab) => {
             const IconComponent = tab.icon;
             const isActive = pathname === tab.href;
