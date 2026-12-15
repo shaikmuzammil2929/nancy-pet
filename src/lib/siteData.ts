@@ -563,6 +563,30 @@ export const DEFAULT_SITE_DATA: SiteData = {
       caption: "From muddy coat to silky golden shine",
     },
     {
+      id: "g2b",
+      title: "Shih Tzu Teddy Bear Makeover",
+      category: "Before & After",
+      type: "image",
+      url: "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=900&q=85",
+      beforeUrl:
+        "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=900&q=85",
+      afterUrl:
+        "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=900&q=85",
+      caption: "Full de-matting, scissor trim & bow styling",
+    },
+    {
+      id: "g2c",
+      title: "Poodle Fluffy Spa & Styling",
+      category: "Before & After",
+      type: "image",
+      url: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
+      beforeUrl:
+        "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=85",
+      afterUrl:
+        "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=85",
+      caption: "Deep conditioning bath & round puff finish",
+    },
+    {
       id: "g3",
       title: "Ragdoll Cat Gentle Grooming",
       category: "Dogs & Cats",

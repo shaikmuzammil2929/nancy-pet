@@ -15,7 +15,6 @@ import {
   X,
   MessageCircle,
   Sparkles,
-  ShieldCheck,
   Image as ImageIcon,
   Info,
   Globe,
@@ -116,17 +115,17 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <Link
-              href="/admin"
+              href="/contact"
               className="w-8 h-8 rounded-full bg-[#1E4620] text-white flex items-center justify-center shadow-sm hover:bg-[#163618] active:scale-95 transition"
-              aria-label="Admin Panel"
-              title="Admin Panel"
+              aria-label="Contact Us"
+              title="Contact Us"
             >
               <User className="w-4 h-4" />
             </Link>
 
             {/* Notification Popover */}
             {notifOpen && (
-              <div className="absolute right-0 top-12 w-72 bg-white border border-[#E8E2D2] rounded-2xl shadow-xl p-4 z-50">
+              <div className="absolute right-0 top-12 w-72 bg-white border border-[#E8E2D2] rounded-2xl shadow-xl p-4 z-50 animate-pop-in">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-extrabold text-[#1E4620] uppercase tracking-wider flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
@@ -214,14 +213,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 })}
 
                 <div className="pt-3 mt-3 border-t border-[#E8E2D2] space-y-1">
-                  <Link
-                    href="/admin"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#1E4620] hover:bg-[#EFE9D8]"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    Admin Panel
-                  </Link>
                   <Link
                     href="/privacy-policy"
                     onClick={() => setDrawerOpen(false)}
@@ -322,11 +313,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link href="/admin" className="hover:text-[#D4AF37] transition">
-                    Admin Panel
-                  </Link>
-                </li>
                 <li>
                   <Link href="/privacy-policy" className="hover:text-[#D4AF37] transition">
                     Privacy Policy
