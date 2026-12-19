@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   Activity,
   CheckCircle2,
-  Cloud,
-  Database,
   FileText,
   Image as ImageIcon,
   Inbox,
@@ -18,6 +16,7 @@ import {
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { seedMissingDataToSupabase } from "@/lib/supabase/seedFromDefaults";
 
 interface DashboardStats {
   services: number;
@@ -63,14 +62,19 @@ export default function AdminDashboardPage() {
       created_at: string;
     }>
   >([]);
-  const [dbStatus, setDbStatus] = useState<"checking" | "connected" | "error">(
-    "checking"
-  );
   const [loading, setLoading] = useState(true);
+  const [syncMsg, setSyncMsg] = useState("");
 
-  const loadDashboard = async () => {
+  const loadDashboard = async (autoSeed = true) => {
     setLoading(true);
     try {
+      if (autoSeed) {
+        const res = await seedMissingDataToSupabase();
+        if (res.seeded) {
+          setSyncMsg(res.message);
+        }
+      }
+
       const supabase = createSupabaseBrowserClient();
       const [
         svcRes,
@@ -117,12 +121,6 @@ export default function AdminDashboardPage() {
           .limit(6),
       ]);
 
-      if (svcRes.error) {
-        setDbStatus("error");
-      } else {
-        setDbStatus("connected");
-      }
-
       setStats({
         services: svcRes.count || 0,
         packages: pkgRes.count || 0,
@@ -137,15 +135,13 @@ export default function AdminDashboardPage() {
       setRecentEnquiries(recEnqRes.data || []);
       setRecentMedia(recMediaRes.data || []);
       setActivities(actRes.data || []);
-    } catch {
-      setDbStatus("error");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadDashboard();
+    loadDashboard(true);
   }, []);
 
   const statCards = [
@@ -159,91 +155,54 @@ export default function AdminDashboardPage() {
     { label: "Draft Sections", value: stats.draftSections, icon: Activity, href: "/admin/pages" },
   ];
 
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "na3x887f";
-
   return (
     <AdminShell
       title="Dashboard Overview"
-      subtitle="Live Supabase PostgreSQL & Cloudinary CMS status"
+      subtitle="Manage services, packages, gallery, pages & customer enquiries"
     >
       <div className="space-y-6">
-        {/* Connection Status & Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white border border-[#E5DEC9] rounded-2xl p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#E9F3E6] text-[#1E4620] flex items-center justify-center">
-                <Database className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#4A554A]">Supabase DB</p>
-                <p className="text-sm font-extrabold text-[#163018]">
-                  {dbStatus === "connected"
-                    ? "Connected & Realtime"
-                    : dbStatus === "checking"
-                    ? "Checking..."
-                    : "Run SQL Migrations"}
-                </p>
-              </div>
-            </div>
-            <span
-              className={`w-3 h-3 rounded-full ${
-                dbStatus === "connected"
-                  ? "bg-emerald-500"
-                  : dbStatus === "checking"
-                  ? "bg-amber-400"
-                  : "bg-red-500"
-              }`}
-            />
+        {syncMsg && (
+          <div className="flex items-center gap-2 bg-[#E9F3E6] border border-[#C6DFBF] text-[#1E4620] text-xs font-bold px-4 py-2.5 rounded-xl">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{syncMsg}</span>
           </div>
+        )}
 
-          <div className="bg-white border border-[#E5DEC9] rounded-2xl p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F9F0D8] text-[#8B6914] flex items-center justify-center">
-                <Cloud className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#4A554A]">Cloudinary</p>
-                <p className="text-sm font-extrabold text-[#163018]">
-                  Cloud: {cloudName}
-                </p>
-              </div>
+        {/* Quick Actions Bar */}
+        <div className="bg-[#1E4620] text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] text-[#D4AF37] font-bold uppercase tracking-wider">
+              Quick Actions
+            </p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              <Link
+                href="/admin/services"
+                className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-1.5 rounded-full"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Service
+              </Link>
+              <Link
+                href="/admin/gallery"
+                className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-1.5 rounded-full"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Gallery
+              </Link>
+              <Link
+                href="/admin/pages"
+                className="inline-flex items-center gap-1 bg-[#D4AF37] text-[#163018] text-xs font-bold px-3 py-1.5 rounded-full"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Page Section
+              </Link>
             </div>
-            <span className="w-3 h-3 rounded-full bg-emerald-500" />
           </div>
-
-          <div className="bg-[#1E4620] text-white rounded-2xl p-4 flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] text-[#D4AF37] font-bold">Quick Actions</p>
-              <div className="flex flex-wrap gap-2 mt-1.5">
-                <Link
-                  href="/admin/services"
-                  className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-[11px] font-bold px-2.5 py-1 rounded-full"
-                >
-                  <Plus className="w-3 h-3" /> Service
-                </Link>
-                <Link
-                  href="/admin/gallery"
-                  className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-[11px] font-bold px-2.5 py-1 rounded-full"
-                >
-                  <Plus className="w-3 h-3" /> Gallery
-                </Link>
-                <Link
-                  href="/admin/pages"
-                  className="inline-flex items-center gap-1 bg-[#D4AF37] text-[#163018] text-[11px] font-bold px-2.5 py-1 rounded-full"
-                >
-                  <Plus className="w-3 h-3" /> Section
-                </Link>
-              </div>
-            </div>
-            <button
-              onClick={loadDashboard}
-              disabled={loading}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
-              title="Refresh Stats"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            </button>
-          </div>
+          <button
+            onClick={() => loadDashboard(true)}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </button>
         </div>
 
         {/* 8 Real Stat Cards */}

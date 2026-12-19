@@ -3,6 +3,12 @@
 -- Migration 002: Secure Role-Based Access Control
 -- ============================================================================
 
+-- Grant schema & table access to anon and authenticated roles (RLS enforces row security)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT INSERT ON public.enquiries TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+
 -- Helper function: verifies authenticated user is an active administrator
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN AS $$
