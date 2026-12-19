@@ -6,6 +6,8 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Lock,
   Mail,
   ShieldCheck,
@@ -22,6 +24,7 @@ function LoginFormInner() {
   const [mode, setMode] = useState<"login" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(
     urlError === "unauthorized"
@@ -66,7 +69,9 @@ function LoginFormInner() {
       if (profErr || !profile) {
         await supabase.auth.signOut();
         setError(
-          "This account is not authorized as an administrator. Please contact the super admin."
+          profErr
+            ? `Admin verification error: ${profErr.message}`
+            : "This account is not authorized as an administrator. Please add your UID to admin_profiles in Supabase."
         );
         setLoading(false);
         return;
@@ -175,13 +180,25 @@ function LoginFormInner() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#4A554A] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F9F6EE] border border-[#DCD3BE] text-sm focus:outline-none focus:border-[#1E4620]"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F9F6EE] border border-[#DCD3BE] text-sm focus:outline-none focus:border-[#1E4620]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A554A] hover:text-[#1E4620] cursor-pointer p-1"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
             </div>
 

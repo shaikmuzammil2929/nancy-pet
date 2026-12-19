@@ -40,14 +40,23 @@ ALTER TABLE public.footer_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.seo_metadata ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
 
--- 1. admin_profiles: only admins can view/manage; users can read own profile
+-- 1. admin_profiles: users can read own profile without recursion; admins manage writes
 DROP POLICY IF EXISTS "Admins read own or all profiles" ON public.admin_profiles;
 CREATE POLICY "Admins read own or all profiles" ON public.admin_profiles
-  FOR SELECT USING (auth.uid() = id OR public.is_admin());
+  FOR SELECT USING (auth.uid() = id);
 
 DROP POLICY IF EXISTS "Super admins manage profiles" ON public.admin_profiles;
-CREATE POLICY "Super admins manage profiles" ON public.admin_profiles
-  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+DROP POLICY IF EXISTS "Super admins insert profiles" ON public.admin_profiles;
+CREATE POLICY "Super admins insert profiles" ON public.admin_profiles
+  FOR INSERT WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Super admins update profiles" ON public.admin_profiles;
+CREATE POLICY "Super admins update profiles" ON public.admin_profiles
+  FOR UPDATE USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Super admins delete profiles" ON public.admin_profiles;
+CREATE POLICY "Super admins delete profiles" ON public.admin_profiles
+  FOR DELETE USING (public.is_admin());
 
 -- 2. Public read policies for published website content
 DROP POLICY IF EXISTS "Public read site_settings" ON public.site_settings;
