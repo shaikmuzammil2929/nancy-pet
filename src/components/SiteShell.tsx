@@ -49,6 +49,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
+  if (pathname?.startsWith("/admin")) {
+    return <>{children}</>;
+  }
+
   const defaultWaUrl = getWhatsAppUrl(
     data.business.whatsappNumber,
     "Hello Nancy Pet Grooming! I would like to enquire about your pet grooming services & ₹2,999 monthly package."

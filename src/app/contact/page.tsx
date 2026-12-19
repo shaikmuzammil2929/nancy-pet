@@ -24,11 +24,38 @@ export default function ContactPage() {
   const [service, setService] = useState("Monthly Package (₹2,999/Month)");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    addEnquiry({ name, phone, petType, service, message });
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: name,
+          mobile_number: phone,
+          pet_type: petType,
+          interested_service: service,
+          message,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Could not submit enquiry.");
+      }
+      addEnquiry({ name, phone, petType, service, message });
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Failed to submit enquiry."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -257,12 +284,16 @@ export default function ContactPage() {
                 />
               </div>
 
+              {submitError && (
+                <p className="text-xs font-bold text-red-600">{submitError}</p>
+              )}
               <button
                 type="submit"
-                className="w-full bg-[#1E4620] hover:bg-[#163618] text-white font-bold text-xs md:text-sm py-3 rounded-full flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                disabled={submitting}
+                className="w-full bg-[#1E4620] hover:bg-[#163618] disabled:opacity-60 text-white font-bold text-xs md:text-sm py-3 rounded-full flex items-center justify-center gap-2 shadow-sm cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                Submit Enquiry
+                {submitting ? "Submitting..." : "Submit Enquiry"}
               </button>
             </form>
           )}

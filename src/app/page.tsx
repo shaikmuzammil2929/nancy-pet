@@ -32,6 +32,7 @@ import PetImage from "@/components/PetImage";
 import WhatsAppCallButtons from "@/components/WhatsAppCallButtons";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import DynamicSections from "@/components/DynamicSections";
 
 function ServiceFooterIcon({
   type,
@@ -659,7 +660,10 @@ export default function HomePage() {
         </RevealOnScroll>
       )}
 
-      {/* 9. CUSTOMER REVIEWS & TESTIMONIALS */}
+      {/* 9. DYNAMIC CMS SECTIONS */}
+      <DynamicSections pageSlug="home" />
+
+      {/* 10. CUSTOMER REVIEWS & TESTIMONIALS */}
       <RevealOnScroll variant="fade-up" delayMs={100}>
         <section className="px-4 md:px-6 mt-6">
           <h2 className="font-serif-heading text-[19px] md:text-2xl font-extrabold text-[#163018] mb-3">
