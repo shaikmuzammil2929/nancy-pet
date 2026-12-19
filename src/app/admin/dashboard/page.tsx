@@ -64,12 +64,14 @@ export default function AdminDashboardPage() {
   >([]);
   const [loading, setLoading] = useState(true);
   const [syncMsg, setSyncMsg] = useState("");
+  const [syncErrors, setSyncErrors] = useState<string[]>([]);
 
   const loadDashboard = async (autoSeed = true) => {
     setLoading(true);
     try {
       if (autoSeed) {
         const res = await seedMissingDataToSupabase();
+        setSyncErrors(res.errors);
         if (res.seeded) {
           setSyncMsg(res.message);
         }
@@ -165,6 +167,15 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2 bg-[#E9F3E6] border border-[#C6DFBF] text-[#1E4620] text-xs font-bold px-4 py-2.5 rounded-xl">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{syncMsg}</span>
+          </div>
+        )}
+
+        {syncErrors.length > 0 && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-xl space-y-1">
+            <p className="font-bold">
+              Supabase RLS/Seed Notice (run 002_rls.sql in Supabase SQL Editor):
+            </p>
+            <p className="text-[11px]">{syncErrors.slice(0, 3).join(" | ")}</p>
           </div>
         )}
 

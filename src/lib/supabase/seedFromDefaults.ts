@@ -4,10 +4,16 @@ import { DEFAULT_SITE_DATA } from "@/lib/siteData";
 export async function seedMissingDataToSupabase(): Promise<{
   seeded: boolean;
   message: string;
+  errors: string[];
 }> {
   const supabase = createSupabaseBrowserClient();
+  const errors: string[] = [];
+  let didSeed = false;
 
-  // Check if services or pages already exist
+  const track = (label: string, err: { message: string } | null) => {
+    if (err) errors.push(`${label}: ${err.message}`);
+  };
+
   const [{ count: srvCount }, { count: pkgCount }, { count: galCount }] =
     await Promise.all([
       supabase.from("services").select("id", { count: "exact", head: true }),
@@ -17,14 +23,12 @@ export async function seedMissingDataToSupabase(): Promise<{
         .select("id", { count: "exact", head: true }),
     ]);
 
-  let didSeed = false;
-
   // 1. site_settings
   const { count: setCount } = await supabase
     .from("site_settings")
     .select("id", { count: "exact", head: true });
   if (!setCount) {
-    await supabase.from("site_settings").upsert(
+    const { error } = await supabase.from("site_settings").upsert(
       [
         { key: "business", value: DEFAULT_SITE_DATA.business },
         { key: "banners", value: DEFAULT_SITE_DATA.banners },
@@ -39,7 +43,8 @@ export async function seedMissingDataToSupabase(): Promise<{
       ],
       { onConflict: "key" }
     );
-    didSeed = true;
+    track("site_settings", error);
+    if (!error) didSeed = true;
   }
 
   // 2. pages & seo_metadata
@@ -58,8 +63,12 @@ export async function seedMissingDataToSupabase(): Promise<{
       { slug: "privacy-policy", title: "Privacy Policy", subtitle: "How we protect your personal information" },
       { slug: "terms", title: "Terms & Conditions", subtitle: "Service guidelines and safety terms" },
     ];
-    await supabase.from("pages").upsert(pagesPayload, { onConflict: "slug" });
-    await supabase.from("seo_metadata").upsert(
+    const { error: pgErr } = await supabase
+      .from("pages")
+      .upsert(pagesPayload, { onConflict: "slug" });
+    track("pages", pgErr);
+
+    const { error: seoErr } = await supabase.from("seo_metadata").upsert(
       pagesPayload.map((p) => ({
         page_slug: p.slug,
         seo_title: `${p.title} | Nancy Pet Grooming`,
@@ -68,7 +77,8 @@ export async function seedMissingDataToSupabase(): Promise<{
       })),
       { onConflict: "page_slug" }
     );
-    didSeed = true;
+    track("seo_metadata", seoErr);
+    if (!pgErr) didSeed = true;
   }
 
   // 3. service_categories
@@ -76,7 +86,7 @@ export async function seedMissingDataToSupabase(): Promise<{
     .from("service_categories")
     .select("id", { count: "exact", head: true });
   if (!catCount) {
-    await supabase.from("service_categories").upsert(
+    const { error } = await supabase.from("service_categories").upsert(
       DEFAULT_SITE_DATA.categories.map((c, idx) => ({
         slug: c.id,
         label: c.label,
@@ -88,12 +98,13 @@ export async function seedMissingDataToSupabase(): Promise<{
       })),
       { onConflict: "slug" }
     );
-    didSeed = true;
+    track("service_categories", error);
+    if (!error) didSeed = true;
   }
 
   // 4. All 14 Services with their exact photos
   if (!srvCount) {
-    await supabase.from("services").upsert(
+    const { error } = await supabase.from("services").upsert(
       DEFAULT_SITE_DATA.services.map((s, idx) => ({
         slug: s.id,
         title: s.title,
@@ -114,13 +125,14 @@ export async function seedMissingDataToSupabase(): Promise<{
       })),
       { onConflict: "slug" }
     );
-    didSeed = true;
+    track("services", error);
+    if (!error) didSeed = true;
   }
 
   // 5. Monthly Package ₹2,999 + 17 features
   if (!pkgCount) {
     const pkg = DEFAULT_SITE_DATA.monthlyPackage;
-    const { data: insertedPkg } = await supabase
+    const { data: insertedPkg, error: pkgErr } = await supabase
       .from("packages")
       .upsert(
         {
@@ -142,6 +154,7 @@ export async function seedMissingDataToSupabase(): Promise<{
       )
       .select("id")
       .single();
+    track("packages", pkgErr);
 
     if (insertedPkg?.id) {
       const features = [
@@ -160,14 +173,17 @@ export async function seedMissingDataToSupabase(): Promise<{
           display_order: pkg.week1And3Items.length + i + 1,
         })),
       ];
-      await supabase.from("package_features").insert(features);
+      const { error: featErr } = await supabase
+        .from("package_features")
+        .insert(features);
+      track("package_features", featErr);
     }
-    didSeed = true;
+    if (!pkgErr) didSeed = true;
   }
 
-  // 6. All 9 Gallery Items with their exact photos & Before/After pairs
+  // 6. All 9 Gallery Items
   if (!galCount) {
-    await supabase.from("gallery_items").insert(
+    const { error } = await supabase.from("gallery_items").insert(
       DEFAULT_SITE_DATA.gallery.map((g, idx) => ({
         title: g.title,
         category: g.category,
@@ -181,7 +197,8 @@ export async function seedMissingDataToSupabase(): Promise<{
         display_order: idx + 1,
       }))
     );
-    didSeed = true;
+    track("gallery_items", error);
+    if (!error) didSeed = true;
   }
 
   // 7. Testimonials
@@ -189,7 +206,7 @@ export async function seedMissingDataToSupabase(): Promise<{
     .from("testimonials")
     .select("id", { count: "exact", head: true });
   if (!testCount) {
-    await supabase.from("testimonials").insert(
+    const { error } = await supabase.from("testimonials").insert(
       DEFAULT_SITE_DATA.testimonials.map((t, idx) => ({
         customer_name: t.name,
         pet_name: t.petName.split(" (")[0],
@@ -203,7 +220,8 @@ export async function seedMissingDataToSupabase(): Promise<{
         is_published: true,
       }))
     );
-    didSeed = true;
+    track("testimonials", error);
+    if (!error) didSeed = true;
   }
 
   // 8. Doorstep lists & FAQs
@@ -211,7 +229,7 @@ export async function seedMissingDataToSupabase(): Promise<{
     .from("coverage_areas")
     .select("id", { count: "exact", head: true });
   if (!areaCount) {
-    await Promise.all([
+    const [r1, r2, r3, r4] = await Promise.all([
       supabase.from("coverage_areas").insert(
         DEFAULT_SITE_DATA.doorstep.coverageAreas.map((a, i) => ({
           area_name: a,
@@ -243,7 +261,11 @@ export async function seedMissingDataToSupabase(): Promise<{
         }))
       ),
     ]);
-    didSeed = true;
+    track("coverage_areas", r1.error);
+    track("doorstep_benefits", r2.error);
+    track("booking_steps", r3.error);
+    track("faqs", r4.error);
+    if (!r1.error) didSeed = true;
   }
 
   // 9. Navigation & Footer
@@ -251,7 +273,7 @@ export async function seedMissingDataToSupabase(): Promise<{
     .from("navigation_items")
     .select("id", { count: "exact", head: true });
   if (!navCount) {
-    await supabase.from("navigation_items").insert([
+    const { error } = await supabase.from("navigation_items").insert([
       { label: "Home", href: "/", location: "header", display_order: 1 },
       { label: "Services", href: "/services", location: "header", display_order: 2 },
       { label: "Doorstep Services", href: "/doorstep-services", location: "header", display_order: 3 },
@@ -260,14 +282,15 @@ export async function seedMissingDataToSupabase(): Promise<{
       { label: "About Us", href: "/about", location: "header", display_order: 6 },
       { label: "Contact Us", href: "/contact", location: "header", display_order: 7 },
     ]);
-    didSeed = true;
+    track("navigation_items", error);
+    if (!error) didSeed = true;
   }
 
   const { count: footCount } = await supabase
     .from("footer_settings")
     .select("id", { count: "exact", head: true });
   if (!footCount) {
-    await supabase.from("footer_settings").insert({
+    const { error } = await supabase.from("footer_settings").insert({
       description:
         "Safe, hygienic, and loving pet grooming at our studio and at your doorstep. Clean Pet • Happy Pet • Healthy Pet.",
       logo_url: "/images/logo.png",
@@ -275,13 +298,18 @@ export async function seedMissingDataToSupabase(): Promise<{
       privacy_url: "/privacy-policy",
       terms_url: "/terms",
     });
-    didSeed = true;
+    track("footer_settings", error);
+    if (!error) didSeed = true;
   }
 
   return {
     seeded: didSeed,
-    message: didSeed
-      ? "Existing website services, packages, gallery & content synced to Supabase!"
-      : "All data is already synced.",
+    errors,
+    message:
+      errors.length > 0
+        ? `Some tables could not be seeded (${errors[0]}). Run 002_rls.sql in Supabase SQL Editor.`
+        : didSeed
+        ? "Existing website services, packages, gallery & content synced to Supabase!"
+        : "All data is already synced.",
   };
 }
